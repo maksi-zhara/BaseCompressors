@@ -6,9 +6,9 @@ A collection of basic compressors (RLE, Huffman, and more) implemented in C++.
 
 ```
 include/basecompressors/            public headers
-include/basecompressors/Compressors/  compressor interfaces (IDataCompressor, RLECompressor)
+include/basecompressors/Compressors/  compressor interfaces (IDataCompressor, RLECompressor, HuffmanCompressor)
 include/basecompressors/Descriptors/  data descriptors (IDataDescriptor, FileDescriptor, StringDescriptor)
-include/basecompressors/Logger/       logging interfaces (ILogger, NoLogger)
+include/basecompressors/Logger/       logging interfaces (ILogger, NoLogger, DebugLogger)
 src/                                library sources + CLI entry point
 src/Compressors/                    compressor implementations
 src/Descriptors/                    descriptor implementations
@@ -28,6 +28,32 @@ Run the CLI:
 ```sh
 ./build/bin/basecompressors_cli
 ```
+
+## CLI
+
+```
+basecompressors_cli <action> <method> <input> [output] [--logger <none|debug>]
+```
+
+- `action` — `compress` or `decompress`
+- `method` — `rle` or `huffman`
+- `input` — path to an existing file, otherwise treated as a literal string
+- `output` — optional output file; if omitted, the result goes to stdout
+- `--logger <none|debug>` — select the logger (default `none`)
+
+Run `basecompressors_cli --help` for the full help. On a bad invocation the
+error message and the help are printed to stderr and the exit code is non-zero.
+
+The CLI picks the pieces based on the arguments:
+
+- **input descriptor** — a `FileDescriptor` (read mode) if `input` is an existing
+  file, otherwise a `StringDescriptor` holding the literal string;
+- **output descriptor** — a `FileDescriptor` (append + write) if `output` is
+  given (the file is truncated first), otherwise a `StringDescriptor` whose
+  contents are written to stdout;
+- **compressor** — `RLECompressor` or `HuffmanCompressor`;
+- **logger** — `NoLogger` (`none`) or `DebugLogger` (`debug`), whose report is
+  printed to stderr after the run.
 
 ## Testing
 

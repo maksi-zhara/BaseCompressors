@@ -21,7 +21,7 @@ void NoLogger::EndDecompress(std::size_t /*outputSize*/) {
 }
 
 void NoLogger::PrintLogResult() const {
-    std::cout << "NoLogger: no metrics were collected." << std::endl;
+    std::cerr << "NoLogger: no metrics were collected." << std::endl;
 }
 
 }  // namespace basecompressors

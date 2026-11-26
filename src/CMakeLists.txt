@@ -6,6 +6,8 @@ add_library(basecompressors STATIC
     Descriptors/StringDescriptor.cpp
         Compressors/RLECompressor.cpp
         Logger/NoLogger.cpp
+        Logger/DebugLogger.cpp
+        Compressors/HuffmanCompressor.cpp
 )
 
 target_include_directories(basecompressors

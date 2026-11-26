@@ -51,7 +51,7 @@ public:
     /// @return true while the descriptor is usable.
     virtual bool isOpen() const = 0;
 
-    /// @return the current amount of data, in bytes.
+    /// @return number of bytes left from the current read position to the end.
     virtual std::size_t size() const = 0;
 
     /// Releases the underlying resources. Must be safe to call more than once.

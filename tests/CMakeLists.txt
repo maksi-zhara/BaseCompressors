@@ -18,6 +18,7 @@ add_executable(basecompressors_tests
     test_filedescriptor.cpp
     test_stringdescriptor.cpp
         unit/Compressors/test_rlecompressor.cpp
+        unit/Compressors/test_huffmancompressor.cpp
 )
 
 target_link_libraries(basecompressors_tests

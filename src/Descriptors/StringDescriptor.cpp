@@ -56,7 +56,10 @@ bool StringDescriptor::isOpen() const {
 }
 
 std::size_t StringDescriptor::size() const {
-    return data_.size();
+    if (readPos_ >= data_.size()) {
+        return 0;
+    }
+    return data_.size() - readPos_;
 }
 
 void StringDescriptor::close() {

@@ -130,7 +130,12 @@ std::size_t FileDescriptor::size() const {
     if (error) {
         return 0;
     }
-    return static_cast<std::size_t>(bytes);
+
+    const auto total = static_cast<std::streamoff>(bytes);
+    if (readPos_ >= total) {
+        return 0;
+    }
+    return static_cast<std::size_t>(total - readPos_);
 }
 
 void FileDescriptor::close() {
