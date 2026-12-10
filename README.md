@@ -1,6 +1,8 @@
 # BaseCompressors
 
-A collection of basic compressors (RLE, Huffman, and more) implemented in C++.
+A collection of basic compressors (RLE and Huffman) implemented in C++, with
+pluggable loggers and I/O descriptors. Both compressors are fully implemented,
+and the CLI can use either a silent logger or a debug logger.
 
 ## Layout
 
@@ -54,6 +56,61 @@ The CLI picks the pieces based on the arguments:
 - **compressor** — `RLECompressor` or `HuffmanCompressor`;
 - **logger** — `NoLogger` (`none`) or `DebugLogger` (`debug`), whose report is
   printed to stderr after the run.
+
+## Compressors
+
+Both `IDataCompressor` implementations live in `src/Compressors/` and are
+available through the CLI (`method` argument) and the `Compress`/`Decompress`
+API.
+
+### RLE (`rle`)
+
+Run-length encoding. The input is streamed straight from the descriptor and the
+output is appended as it is produced — the whole payload never has to fit in
+memory. The encoded format is a sequence of `(byte, count)` pairs, where each
+count is a single byte in the range `1..255`; runs longer than 255 are split
+into several pairs. An empty input produces an empty output.
+
+### Huffman (`huffman`)
+
+Canonical Huffman coding. The whole payload is read into memory so that symbol
+frequencies can be counted, an optimal prefix code is built, and the message is
+then emitted as a packed bit stream. The stream is self-describing: only the
+per-symbol code lengths are stored, and both sides derive the same canonical
+codes from them, so the tree itself is never serialised.
+
+Compressed layout (all multi-byte values little-endian):
+
+```
+[0 .. 7]    original payload size, uint64
+[8 .. 263]  code length of each of the 256 symbols (0 = symbol unused)
+[264 .. ]   the encoded message, packed MSB-first into bytes
+```
+
+An empty input produces an empty output. Malformed input (a truncated header or
+bit stream) raises `std::runtime_error`, which the CLI reports and turns into a
+non-zero exit code.
+
+> Note: the header is fixed at 264 bytes. This keeps the format simple, but for
+> very small inputs the header outweighs the payload.
+
+## Loggers
+
+`ILogger` implementations live in `src/Logger/` and are selected with
+`--logger`:
+
+- **`NoLogger`** (`none`) — collects nothing; `PrintLogResult()` only prints a
+  short notice.
+- **`DebugLogger`** (`debug`) — times the run and reports the operation
+  (`compress`/`decompress`), the input and output sizes, the elapsed time in
+  microseconds and the output/input ratio. Each `Start.../End...` pair
+  overwrites the previous metrics, so the report describes the most recent run.
+
+Example report:
+
+```
+DebugLogger action=compress input=64B output=300B time=73us ratio=468.8%
+```
 
 ## Testing
 
